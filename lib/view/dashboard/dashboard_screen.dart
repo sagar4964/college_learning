@@ -1,4 +1,4 @@
-import '../../profile_screen.dart';
+import 'package:landingpage/profile_screen.dart';
 import 'package:flutter/material.dart';
 
 class DashboardScreen extends StatefulWidget {
@@ -9,7 +9,6 @@ class DashboardScreen extends StatefulWidget {
 }
 
 class _DashboardScreenState extends State<DashboardScreen> {
-
   int selectedIndex = 0;
 
   PageController controller = PageController();
@@ -19,34 +18,39 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return Scaffold(
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: selectedIndex,
-        onTap: (index){
+        onTap: (index) {
           setState(() {
             selectedIndex = index;
             controller.jumpToPage(index);
           });
         },
-        selectedItemColor: Colors.black,
-        unselectedItemColor: Colors.grey,
-        showSelectedLabels: true,
         showUnselectedLabels: true,
+        unselectedItemColor: Colors.grey,
+        selectedItemColor: Colors.black,
         items: const [
           BottomNavigationBarItem(icon: Icon(Icons.home), label: "Home"),
           BottomNavigationBarItem(icon: Icon(Icons.search), label: "Search"),
-          BottomNavigationBarItem(icon: Icon(Icons.notifications), label: "Notification"),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.notifications),
+            label: "Notifications",
+          ),
           BottomNavigationBarItem(icon: Icon(Icons.person), label: "Profile"),
         ],
       ),
-
       body: PageView(
-        physics: const NeverScrollableScrollPhysics(),
         controller: controller,
-        scrollDirection: Axis.horizontal,
+        physics: const NeverScrollableScrollPhysics(),
+        onPageChanged: (index) {
+          setState(() {
+            selectedIndex = index;
+          });
+        },
         children: [
           Container(
             height: 800,
             width: double.infinity,
             color: Colors.red,
-            child: const Center(child: Text("1")),
+            child: const Center(child: Text("0")),
           ),
           Container(
             height: 800,
@@ -58,9 +62,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
             height: 800,
             width: double.infinity,
             color: Colors.grey,
-            child: const Center(child: Text("1")),
+            child: const Center(child: Text("2")),
           ),
-          const ProfileScreen()
+          const ProfileScreen(),
         ],
       ),
     );

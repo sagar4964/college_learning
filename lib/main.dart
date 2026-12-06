@@ -1,66 +1,39 @@
+import 'package:landingpage/firebase_options.dart';
+import 'package:landingpage/repository/user_repo.dart';
+import 'package:landingpage/repository/user_repo_impl.dart';
+import 'package:landingpage/view/authentication/login_screen.dart';
+import 'package:landingpage/viewmodel/user_view_model.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
-import 'package:curved_navigation_bar/curved_navigation_bar.dart';
-void main() {
-  runApp(
-    const MaterialApp(
-      debugShowCheckedModeBanner: false,
-      home: DashboardScreen(),
-    ),
-  );
-}
-class DashboardScreen extends StatefulWidget {
-  const DashboardScreen({super.key});
+import 'package:provider/provider.dart';
 
-  @override
-  State<DashboardScreen> createState() => _DashboardScreenState();
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  runApp(const MyApp());
 }
 
-class _DashboardScreenState extends State<DashboardScreen> {
-  int _page = 0;
-
-  final List<String> _titles = const [
-    'Create',
-    'List',
-    'Compare',
-    'Explore',
-    'Profile',
-  ];
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Dashboard'),
-      ),
-      backgroundColor: Colors.blueAccent,
-      body: Center(
-        child: Text(
-          _titles[_page],
-          style: const TextStyle(
-            fontSize: 36,
-            color: Colors.white,
-          ),
+    return MultiProvider(
+      providers: [
+        Provider<UserRepo>(create: (_) => UserRepoImpl()),
+
+        ChangeNotifierProvider<UserViewModel>(
+          create: (context) =>
+              UserViewModel(userRepo: context.read<UserRepo>()),
         ),
-      ),
-      bottomNavigationBar: CurvedNavigationBar(
-        index: _page,
-        color: Colors.white,
-        buttonBackgroundColor: Colors.white,
-        backgroundColor: Colors.blueAccent,
-        animationCurve: Curves.easeInOut,
-        animationDuration: const Duration(milliseconds: 600),
-        items: const [
-          Icon(Icons.add, size: 30),
-          Icon(Icons.list, size: 30),
-          Icon(Icons.compare_arrows, size: 30),
-          Icon(Icons.call_split, size: 30),
-          Icon(Icons.perm_identity, size: 30),
-        ],
-        onTap: (index) {
-          setState(() {
-            _page = index;
-          });
-        },
+      ],
+      child: MaterialApp(
+        debugShowCheckedModeBanner: false,
+        title: 'Flutter Demo',
+        theme: ThemeData(
+          appBarTheme: const AppBarThemeData(backgroundColor: Colors.white),
+        ),
+        home: const LoginScreen(),
       ),
     );
   }
