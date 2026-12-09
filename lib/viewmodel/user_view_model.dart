@@ -1,11 +1,14 @@
 import 'package:landingpage/model/user_model.dart';
 import 'package:landingpage/repository/user_repo.dart';
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class UserViewModel extends ChangeNotifier {
   final UserRepo userRepo;
 
-  UserViewModel({required this.userRepo});
+  UserViewModel({required this.userRepo}) {
+    loadUserSession();
+  }
 
   bool _visibility = false;
   bool get visibility => _visibility;
@@ -42,12 +45,34 @@ class UserViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  // SharedPreferences Session Helpers
+  Future<void> saveUserSession(String uid) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('userId', uid);
+    setUserId(uid);
+  }
+
+  Future<void> loadUserSession() async {
+    final prefs = await SharedPreferences.getInstance();
+    final savedUid = prefs.getString('userId');
+    if (savedUid != null) {
+      _userId = savedUid;
+      notifyListeners();
+    }
+  }
+
+  Future<void> clearUserSession() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove('userId');
+    setUserId("");
+  }
+
   Future<bool> login(String email, String password) async {
     setLoading(true);
     setErrorMessage(null);
     try {
       final uid = await userRepo.login(email, password);
-      setUserId(uid);
+      await saveUserSession(uid);
       return true;
     } on Exception catch (e) {
       setErrorMessage(e.toString());
@@ -62,7 +87,7 @@ class UserViewModel extends ChangeNotifier {
     setErrorMessage(null);
     try {
       final uid = await userRepo.register(email, password);
-      setUserId(uid);
+      await saveUserSession(uid);
       return true;
     } on Exception catch (e) {
       setErrorMessage(e.toString());
@@ -91,6 +116,7 @@ class UserViewModel extends ChangeNotifier {
     setErrorMessage(null);
     try {
       await userRepo.logout();
+      await clearUserSession();
       return true;
     } on Exception catch (e) {
       setErrorMessage(e.toString());
