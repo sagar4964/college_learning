@@ -1,7 +1,7 @@
 import 'package:landingpage/firebase_options.dart';
 import 'package:landingpage/repository/user_repo.dart';
 import 'package:landingpage/repository/user_repo_impl.dart';
-import 'package:landingpage/view/authentication/login_screen.dart';
+import 'package:landingpage/view/splash_screen.dart';
 import 'package:landingpage/viewmodel/user_view_model.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
@@ -29,11 +29,11 @@ class MyApp extends StatelessWidget {
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
-        title: 'Flutter Demo',
+        title: 'Landing Page',
         theme: ThemeData(
           appBarTheme: const AppBarThemeData(backgroundColor: Colors.white),
         ),
-        home: const LoginScreen(),
+        home: const SplashScreen(),
       ),
     );
   }
