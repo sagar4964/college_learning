@@ -5,6 +5,7 @@ class UserModel {
   String contact;
   String email;
 
+  //named argument constructor
   UserModel({
     required this.id,
     required this.name,
@@ -15,21 +16,22 @@ class UserModel {
 
   Map<String, dynamic> toMap() {
     return {
-      'id': id,
-      'name': name,
-      'address': address,
-      'contact': contact,
-      'email': email,
+      'id': this.id,
+      'name': this.name,
+      'address': this.address,
+      'contact': this.contact,
+      'email': this.email,
     };
   }
 
   factory UserModel.fromMap(Map<String, dynamic> map) {
     return UserModel(
-      id: map['id'] as String? ?? '',
-      name: map['name'] as String? ?? '',
-      address: map['address'] as String? ?? '',
-      contact: map['contact'] as String? ?? '',
-      email: map['email'] as String? ?? '',
+      id: map['id'] as String,
+      name: map['name'] as String,
+      address: map['address'] as String,
+      contact: map['contact'] as String,
+      email: map['email'] as String,
     );
   }
 }
+

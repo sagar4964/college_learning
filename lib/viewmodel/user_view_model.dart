@@ -1,19 +1,18 @@
 import 'package:landingpage/model/user_model.dart';
 import 'package:landingpage/repository/user_repo.dart';
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+
 
 class UserViewModel extends ChangeNotifier {
-  final UserRepo userRepo;
+  final UserRepo _userRepo;
 
-  UserViewModel({required this.userRepo}) {
-    loadUserSession();
-  }
+  UserViewModel({required UserRepo userRepo}) : _userRepo = userRepo;
 
   bool _visibility = false;
+
   bool get visibility => _visibility;
 
-  void updateVisibility(bool value) {
+  updateVisibility(bool value) {
     _visibility = value;
     notifyListeners();
   }
@@ -22,7 +21,7 @@ class UserViewModel extends ChangeNotifier {
 
   bool get loading => _loading;
 
-  void setLoading(bool value) {
+  setLoading(bool value) {
     _loading = value;
     notifyListeners();
   }
@@ -31,7 +30,7 @@ class UserViewModel extends ChangeNotifier {
 
   String? get userId => _userId;
 
-  void setUserId(String value) {
+  setUserId(String value) {
     _userId = value;
     notifyListeners();
   }
@@ -40,39 +39,53 @@ class UserViewModel extends ChangeNotifier {
 
   String? get error => _error;
 
-  void setErrorMessage(String? value) {
+  setErrorMessage(String? value) {
     _error = value;
     notifyListeners();
   }
 
-  // SharedPreferences Session Helpers
-  Future<void> saveUserSession(String uid) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('userId', uid);
-    setUserId(uid);
-  }
+  UserModel? _users;
 
-  Future<void> loadUserSession() async {
-    final prefs = await SharedPreferences.getInstance();
-    final savedUid = prefs.getString('userId');
-    if (savedUid != null) {
-      _userId = savedUid;
-      notifyListeners();
+  UserModel? get users => _users;
+
+  List<UserModel>? _allUser;
+
+  List<UserModel>? get allUser => _allUser;
+
+  Future<void> getUserById(String id) async {
+    setLoading(true);
+    setErrorMessage(null);
+    try {
+      final data = await _userRepo.getUserById(id);
+      _users = data;
+    } on Exception catch (e) {
+      setErrorMessage(e.toString());
+      _users = null;
+    } finally {
+      setLoading(false);
     }
   }
 
-  Future<void> clearUserSession() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.remove('userId');
-    setUserId("");
+  Future<void> getAllUser() async {
+    setLoading(true);
+    setErrorMessage(null);
+    try {
+      final data = await _userRepo.getAllUser();
+      _allUser = data;
+    } on Exception catch (e) {
+      setErrorMessage(e.toString());
+      _allUser = null;
+    } finally {
+      setLoading(false);
+    }
   }
 
   Future<bool> login(String email, String password) async {
     setLoading(true);
     setErrorMessage(null);
     try {
-      final uid = await userRepo.login(email, password);
-      await saveUserSession(uid);
+      final uid = await _userRepo.login(email, password);
+      setUserId(uid);
       return true;
     } on Exception catch (e) {
       setErrorMessage(e.toString());
@@ -86,8 +99,8 @@ class UserViewModel extends ChangeNotifier {
     setLoading(true);
     setErrorMessage(null);
     try {
-      final uid = await userRepo.register(email, password);
-      await saveUserSession(uid);
+      final uid = await _userRepo.register(email, password);
+      setUserId(uid);
       return true;
     } on Exception catch (e) {
       setErrorMessage(e.toString());
@@ -101,7 +114,7 @@ class UserViewModel extends ChangeNotifier {
     setLoading(true);
     setErrorMessage(null);
     try {
-      await userRepo.forgetPassword(email);
+      await _userRepo.forgetPassword(email);
       return true;
     } on Exception catch (e) {
       setErrorMessage(e.toString());
@@ -115,8 +128,7 @@ class UserViewModel extends ChangeNotifier {
     setLoading(true);
     setErrorMessage(null);
     try {
-      await userRepo.logout();
-      await clearUserSession();
+      await _userRepo.logout();
       return true;
     } on Exception catch (e) {
       setErrorMessage(e.toString());
@@ -130,7 +142,7 @@ class UserViewModel extends ChangeNotifier {
     setLoading(true);
     setErrorMessage(null);
     try {
-      await userRepo.addUser(id, model);
+      await _userRepo.addUser(id, model);
       return true;
     } on Exception catch (e) {
       setErrorMessage(e.toString());
@@ -144,7 +156,7 @@ class UserViewModel extends ChangeNotifier {
     setLoading(true);
     setErrorMessage(null);
     try {
-      await userRepo.deleteUser(id);
+      await _userRepo.deleteUser(id);
       return true;
     } on Exception catch (e) {
       setErrorMessage(e.toString());
@@ -158,7 +170,7 @@ class UserViewModel extends ChangeNotifier {
     setLoading(true);
     setErrorMessage(null);
     try {
-      await userRepo.editProfile(id, model);
+      await _userRepo.editProfile(id, model);
       return true;
     } on Exception catch (e) {
       setErrorMessage(e.toString());

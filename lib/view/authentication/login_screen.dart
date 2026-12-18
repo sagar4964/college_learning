@@ -162,8 +162,13 @@ class _LoginScreenState extends State<LoginScreen> {
                           emailController.text,
                           passwordController.text,
                         );
+                        if (!context.mounted) return;
                         if (success) {
                           // navigate
+                        } else {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text(vm.error.toString())),
+                          );
                         }
                       },
                       child: const Text("Log In"),

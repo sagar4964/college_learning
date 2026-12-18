@@ -1,4 +1,6 @@
 import 'package:landingpage/profile_screen.dart';
+import 'package:landingpage/view/add_product_screen.dart';
+import 'package:landingpage/view/dashboard/home_screen.dart';
 import 'package:flutter/material.dart';
 
 class DashboardScreen extends StatefulWidget {
@@ -16,6 +18,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      floatingActionButton: FloatingActionButton(
+        onPressed: () {
+          Navigator.push(context,
+              MaterialPageRoute(builder: (context) => AddProductScreen(),));
+        }, child: Icon(Icons.add),),
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: selectedIndex,
         onTap: (index) {
@@ -27,7 +34,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         showUnselectedLabels: true,
         unselectedItemColor: Colors.grey,
         selectedItemColor: Colors.black,
-        items: const [
+        items: [
           BottomNavigationBarItem(icon: Icon(Icons.home), label: "Home"),
           BottomNavigationBarItem(icon: Icon(Icons.search), label: "Search"),
           BottomNavigationBarItem(
@@ -39,32 +46,27 @@ class _DashboardScreenState extends State<DashboardScreen> {
       ),
       body: PageView(
         controller: controller,
-        physics: const NeverScrollableScrollPhysics(),
+        physics: NeverScrollableScrollPhysics(),
         onPageChanged: (index) {
           setState(() {
             selectedIndex = index;
           });
         },
         children: [
-          Container(
-            height: 800,
-            width: double.infinity,
-            color: Colors.red,
-            child: const Center(child: Text("0")),
-          ),
+          HomeScreen(),
           Container(
             height: 800,
             width: double.infinity,
             color: Colors.yellow,
-            child: const Center(child: Text("1")),
+            child: Text("1"),
           ),
           Container(
             height: 800,
             width: double.infinity,
             color: Colors.grey,
-            child: const Center(child: Text("2")),
+            child: Text("2"),
           ),
-          const ProfileScreen(),
+          ProfileScreen(),
         ],
       ),
     );
